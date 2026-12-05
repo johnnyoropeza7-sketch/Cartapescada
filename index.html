@@ -51,16 +51,16 @@ ol b{color:#eceef8}
   <div class="prev"><canvas id="thumb"></canvas><div><b id="pname"></b><span>Esta carta saldrá del teléfono.</span></div></div>
 
   <label class="snd"><span>Sonido de carrete y giro</span><input type="checkbox" id="snd" checked></label>
-  <button id="go">Listo, poner pantalla negra</button>
+  <button id="go">Listo, mostrar el gancho</button>
 
   <ol>
-    <li>Pon el teléfono boca arriba con el <b>borde de abajo</b> pegado al mazo.</li>
+    <li>Pon el teléfono boca arriba con el <b>borde de abajo</b> pegado al mazo. Al empezar, el <b>gancho</b> queda colgando en la pantalla.</li>
     <li><b>1.er toque:</b> el gancho baja, se mete en el mazo y sube jalando una carta boca abajo, enganchada por el agujero.</li>
     <li><b>2.º toque:</b> la carta se da vuelta y muestra la carta forzada.</li>
     <li><b>3.er toque:</b> la carta vuelve a ponerse boca abajo.</li>
     <li>El espectador toca la carta: aparece una brocha gruesa que se queda en pantalla y pinta el dorso de rojo al mover el dedo.</li>
     <li><b>2 toques rápidos</b> en cualquier parte: la carta pintada se da vuelta y muestra la cara.</li>
-    <li><b>1 toque</b>: la carta baja y se mete al mazo.</li>
+    <li><b>1 toque</b>: la carta baja y se mete al mazo; el gancho vuelve a subir y se queda colgando en la pantalla (otro toque repite el efecto).</li>
     <li>Mantén presionado 1,5 s en cualquier parte (fuera de la carta mientras se pinta) para volver a este menú.</li>
   </ol>
 </div></div>
@@ -135,7 +135,7 @@ function drawFaceOn(c,w,h,st,rk){
     icon(c,st,w/2,h*.7,w*.2,col);
   }
 }
-/* dorso estilo Bicycle (procedural). Si existe dorso.png se usa ese. */
+/* dorso estilo Bicycle (procedural, solo de respaldo). Se usa dorso.png (Bicycle real) si existe. */
 function spiral(c,x,y,r,turns,dir,rot){
   c.beginPath();const N=turns*30;
   for(let i=0;i<=N;i++){const t=i/N,a=rot+dir*t*turns*6.2832,rr=r*(1-t*.88),px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?c.lineTo(px,py):c.moveTo(px,py)}
@@ -163,7 +163,6 @@ function medallion(c,x,y,r,ink,line,rot){
   for(let i=0;i<4;i++){const yy=r*(.0+.12*i);c.beginPath();c.moveTo(-r*.9,yy+r*.15);c.bezierCurveTo(-r*.5,yy,-r*.2,yy+r*.2,r*.1,yy+r*.08);c.bezierCurveTo(r*.4,yy,r*.6,yy+r*.18,r*.9,yy+r*.06);c.stroke()}
   for(let i=0;i<46;i++){const xx=-r*.95+i*(r*1.9/45);c.beginPath();c.moveTo(xx,r*.95);c.lineTo(xx+Math.sin(i*1.7)*r*.06,r*(.48+((i*7)%5)*.07));c.stroke()}
   for(let i=0;i<7;i++){const bx=(((i*53)%100)/100-.5)*r*1.5,by=-r*(.2+((i*37)%50)/100);c.beginPath();c.moveTo(bx-r*.04,by);c.lineTo(bx,by+r*.025);c.lineTo(bx+r*.04,by);c.stroke()}
-  /* querubín */
   c.lineWidth=r*.035;c.fillStyle=ink;
   c.beginPath();c.moveTo(-r*.08,-r*.3);c.quadraticCurveTo(-r*.45,-r*.62,-r*.5,-r*.35);c.quadraticCurveTo(-r*.35,-r*.38,-r*.1,-r*.2);c.stroke();
   c.beginPath();c.moveTo(r*.08,-r*.3);c.quadraticCurveTo(r*.45,-r*.62,r*.5,-r*.35);c.quadraticCurveTo(r*.35,-r*.38,r*.1,-r*.2);c.stroke();
@@ -182,13 +181,11 @@ function artBack(c,w,h,ink){
   c.strokeStyle=line;c.lineCap='round';c.lineJoin='round';
   c.lineWidth=w*.006;c.strokeRect(m+w*.012,m+w*.012,w-2*m-w*.024,h-2*m-w*.024);
   const ix=w*.255,iy=h*.185;
-  /* campo punteado */
   c.fillStyle=line;
   const st=w*.02;
   for(let x=ix+st/2;x<w-ix;x+=st)for(let y=iy+st/2;y<h-iy;y+=st){c.fillRect(x,y,w*.005,w*.005)}
   c.lineWidth=w*.009;c.strokeRect(ix,iy,w-2*ix,h-2*iy);
   c.lineWidth=w*.004;c.strokeRect(ix+w*.014,iy+w*.014,w-2*ix-w*.028,h-2*iy-w*.028);
-  /* rueda central */
   c.save();c.beginPath();c.arc(w/2,h/2,w*.2,0,6.2832);c.fillStyle=ink;c.fill();c.clip();
   c.lineWidth=w*.004;
   for(let i=0;i<56;i++){const a=i*6.2832/56;c.beginPath();c.moveTo(w/2+Math.cos(a)*w*.04,h/2+Math.sin(a)*w*.04);c.lineTo(w/2+Math.cos(a)*w*.21,h/2+Math.sin(a)*w*.21);c.stroke()}
@@ -197,7 +194,6 @@ function artBack(c,w,h,ink){
   c.fillStyle=ink;
   medallion(c,w/2,h/2-h*.162,w*.2,ink,line,0);
   medallion(c,w/2,h/2+h*.162,w*.2,ink,line,Math.PI);
-  /* ornamentos */
   c.lineWidth=w*.007;
   [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([sx,sy])=>{
     const X=sx>0?w*.15:w*.85,Y=sy>0?h*.125:h*.875;
@@ -269,14 +265,16 @@ function menuUI(){
 
 /* ================= escena ================= */
 let W,H,dpr,cw,ch,cx,k,cardCY;
+const idleAy=()=>H*.3;
 function resize(){
   dpr=window.devicePixelRatio||1;W=window.innerWidth;H=window.innerHeight;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   cw=Math.min(W*.88,H*.58/1.4);ch=cw*1.4;cx=W/2;k=cw/1020;cardCY=H*.44;
+  if(stage==='idle')ay=idleAy();
 }
-window.addEventListener('resize',resize);resize();
 
 let stage='menu',hookOn=false,cardOn=false,ay=-500,fl=1,anim=null,lastTap=0;
+window.addEventListener('resize',resize);resize();
 const brush={show:false,active:false,x:0,y:0,lx:0,ly:0};
 const HOLE_X=.053,HOLE_Y=.08;
 const holeToCenter=()=>ay+(.5-HOLE_Y)*ch;
@@ -306,7 +304,7 @@ function flipTo(target,done){
 function resetPaint(){Mx.clearRect(0,0,MW,MH);brush.show=false;brush.active=false;dirty=true}
 function startPull(){
   stage='pulling';resetPaint();fl=1;cardOn=false;hookOn=true;
-  const A0=-.3*ch,A1=H+.12*ch,A2=ayFor(cardCY);
+  const A0=idleAy(),A1=H+.12*ch,A2=ayFor(cardCY);
   ay=A0;reel(1);
   animate(1000,p=>{ay=A0+(A1-A0)*ease(p)},()=>{
     cardOn=true;reel(1.1);
@@ -316,14 +314,20 @@ function startPull(){
 function leave(){
   stage='leaving';brush.show=false;whoosh();
   const A2=ay,A3=H+.3*ch;
-  animate(900,p=>{ay=A2+(A3-A2)*p*p},()=>{cardOn=false;hookOn=false;stage='done'});
+  /* 1) la carta (con el gancho) baja y se mete al mazo */
+  animate(900,p=>{ay=A2+(A3-A2)*p*p},()=>{
+    cardOn=false;resetPaint();fl=1;
+    /* 2) el gancho vuelve a subir solo y se queda en la pantalla */
+    reel(1.1);
+    animate(1100,p=>{ay=A3+(idleAy()-A3)*ease(p)},()=>{ay=idleAy();stage='idle'});
+  });
 }
 
 /* ---- gestos ---- */
 function onTap(){
   const now=performance.now();
   switch(stage){
-    case 'black':startPull();break;
+    case 'idle':startPull();break;
     case 'down1':stage='flipping';flipTo(-1,()=>{stage='face'});break;
     case 'face':stage='flipping';flipTo(1,()=>{stage='paint';lastTap=0});break;
     case 'paint':
@@ -450,7 +454,9 @@ $('#go').addEventListener('click',()=>{
   try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}catch(e){}
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   menu.style.display='none';cv.style.display='block';
-  resize();rebuildCards();resetPaint();hookOn=false;cardOn=false;fl=1;anim=null;lastTap=0;stage='black';
+  resize();rebuildCards();resetPaint();
+  cardOn=false;hookOn=true;fl=1;anim=null;lastTap=0;
+  stage='idle';ay=idleAy();
 });
 menuUI();
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
